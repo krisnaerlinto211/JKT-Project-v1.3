@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Market</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span onclick="openMenu()" style="cursor:pointer; font-size:22px;">☰</span>
+    <span>Local Market</span>
+  </div>
+
+  <div onclick="openCart()">🛒 (<span id="cartCount">0</span>)</div>
+</header>
+
+<div id="topSection">
+  <div class="categories" id="categories"></div>
+
+  <div style="padding: 10px 12px;">
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Cari produk..." 
+      oninput="renderProducts()"
+      style="
+        width:100%;
+        padding:10px;
+        border-radius:10px;
+        border:1px solid #bae6fd;
+        outline:none;
+      "
+    >
+  </div>
+</div>
+
+<div id="menuOverlay" class="hidden" onclick="closeMenu()" style="
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.3);
+z-index:998;
+"></div>
+
+<div id="sideMenu" class="hidden" style="
+position:fixed;
+top:0;
+left:50%;
+transform:translateX(-210px);
+width:260px;
+max-width:80%;
+height:100vh;
+background:white;
+z-index:999;
+box-shadow:2px 0 12px rgba(0,0,0,0.15);
+padding:20px;
+box-sizing:border-box;
+">
+
+  <div style="font-size:18px; font-weight:bold; margin-bottom:20px;">
+    Profile
+  </div>
+
+  <div style="padding:12px 0; border-bottom:1px solid #eee; cursor:pointer;"
+       onclick="openAdd(); closeMenu();">
+    Daftarkan Produk
+  </div>
+
+  <div style="padding:12px 0; border-bottom:1px solid #eee; cursor:pointer;">
+    Daftarkan Merchant
+  </div>
+
+</div>
+
+<div id="home">
+  <div class="grid" id="productList"></div>
+</div>
+
+
+<div id="detail" class="hidden">
+  <div class="detail">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="back" onclick="goBack()">← Back</div>
+  <div onclick="openEdit()" style="cursor:pointer; color:#0ea5e9;">✏️ Edit</div>
+</div>
+    <img id="d_img">
+    <h3 id="d_name"></h3>
+    <p>Jenis: <span id="d_category"></span></p>
+    <p>Harga: Rp <span id="d_price"></span></p>
+    <p>Merchant: <span id="d_merchant">-</span></p>
+    <p>Merk: <span id="d_merk">-</span></p>
+
+    <div class="qty">
+      <button onclick="minus()">-</button>
+      <span id="qty">1</span>
+      <button onclick="plus()">+</button>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="add-btn" onclick="addToCart()">Add to Cart</button>
+      <button class="buy-btn" onclick="buyNow()">Beli</button>
+    </div>
+  </div>
+</div>
+
+<div id="cartPage" class="hidden">
+  <div class="detail">
+    <div class="back" onclick="goBack()">← Back</div>
+    <h3>Keranjang</h3>
+    <div id="cartItems"></div>
+    <div class="total">Total: Rp <span id="totalPrice">0</span></div>
+    <button class="checkout-btn" onclick="checkout()">Pesan</button>
+  </div>
+</div>
+
+<div id="purchasePage" class="hidden">
+  <div class="detail">
+    <div class="back" onclick="goBack()">← Back</div>
+    <h3>Pembayaran</h3>
+
+    <p><b id="p_name"></b></p>
+    <p>Jumlah: <span id="p_qty"></span></p>
+    <p>Total: Rp <span id="p_total"></span></p>
+
+    <button class="checkout-btn">Cash</button>
+    <button class="checkout-btn">Bank Transfer</button>
+    <button class="checkout-btn">QRIS</button>
+  </div>
+</div>
+
+<div id="editPage" class="hidden">
+  <div class="detail">
+    <div class="back" onclick="goBack()">← Back</div>
+    <h3>Edit Produk</h3>
+
+    <input id="e_name" placeholder="Nama"><br><br>
+    <input id="e_price" type="number" placeholder="Harga"><br><br>
+
+    <select id="e_category"></select><br><br>
+
+    <input id="e_merchant" placeholder="Merchant (optional)"><br><br>
+    <input id="e_merk" placeholder="Merk (optional)"><br><br>
+
+    <input id="e_img" placeholder="Image URL"><br><br>
+
+    <button class="checkout-btn" onclick="saveEdit()">Simpan</button>
+  </div>
+</div>
+
+
+<button onclick="startRequest()" id="requestBtn">⚡ Buat Permintaan</button>
+
+<div id="addPage" class="hidden">
+  <div class="detail">
+    <div class="back" onclick="goBack()">← Back</div>
+    <h3>Tambah Produk</h3>
+
+    <input id="a_name" placeholder="Nama"><br><br>
+    <input id="a_price" type="number" placeholder="Harga"><br><br>
+
+    <select id="a_category"></select><br><br>
+
+    <input id="a_merchant" placeholder="Merchant (optional)"><br><br>
+    <input id="a_merk" placeholder="Merk (optional)"><br><br>
+
+    <input id="a_img" placeholder="Image URL"><br><br>
+
+    <button class="checkout-btn" onclick="saveAdd()">Tambah</button>
+  </div>
+</div>
+
+<div id="connectingPage" class="hidden">
+  <div class="detail" style="text-align:center; margin-top:50%;">
+    <h3>Menghubungkan...</h3>
+
+    <div class="loader"></div>
+  </div>
+</div>
+
+
+<!-- Chat Page UI -->
+<div id="chatPage" class="hidden">
+  <div class="chat-layout">
+
+    <!-- HEADER -->
+    <div style="padding:15px; border-bottom:1px solid #bae6fd;">
+      <span onclick="goBack()" style="cursor:pointer; color:#0ea5e9;">← Back</span>
+      <b style="margin-left:10px;">Chat Driver</b>
+    </div>
+
+    <!-- CHAT AREA -->
+    <div id="chatBox" style="
+      flex:1;
+      padding:10px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    ">
+    </div>
+
+    <!-- INPUT -->
+    <div class="chat-input-wrap">
+      <input id="chatInput" placeholder="Tulis pesan..." style="
+        flex:1;
+        padding:10px;
+        border-radius:10px;
+        border:1px solid #bae6fd;
+        outline:none;
+      ">
+      <button onclick="sendMessage()" style="
+        margin-left:8px;
+        padding:10px;
+        border:none;
+        background:#0ea5e9;
+        color:white;
+        border-radius:10px;
+      ">Kirim</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- =========================
+BOTTOM NAVIGATION (PUT before </body>)
+========================= -->
+
+<div id="bottomNav">
+  <div class="nav-item active" onclick="goHome(this)">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </div>
+
+  <div class="nav-item" onclick="openOrders(this)">
+    <div class="nav-icon">📦</div>
+    <div class="nav-label">Pesanan</div>
+  </div>
+
+  <div class="nav-item" onclick="openChatNav(this)">
+    <div class="nav-icon">💬</div>
+    <div class="nav-label">Message</div>
+  </div>
+
+  <div class="nav-item" onclick="openNotif(this)">
+    <div class="nav-icon">🔔</div>
+    <div class="nav-label">Notif</div>
+  </div>
+</div>
+
+<!-- =========================
+ORDERS PAGE
+========================= -->
+
+<div id="ordersPage" class="hidden">
+  <div class="detail">
+    <h3>Pesanan Saya</h3>
+
+    <div class="order-row">💳 Menunggu Pembayaran <span>0</span></div>
+    <div class="order-row">📦 Dalam Proses <span>1</span></div>
+    <div class="order-row">🚚 Dalam Pengiriman <span>0</span></div>
+    <div class="order-row">✅ Pesanan Selesai <span>3</span></div>
+  </div>
+</div>
+
+<!-- =========================
+NOTIFICATION PAGE
+========================= -->
+
+<div id="notifPage" class="hidden">
+  <div class="detail">
+    <h3>Notifikasi</h3>
+
+    <div class="notif-item">📦 Pesanan sedang diproses</div>
+    <div class="notif-item">🚚 Driver menuju lokasi</div>
+    <div class="notif-item">🎉 Promo gratis ongkir tersedia</div>
+  </div>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
